@@ -1,0 +1,264 @@
+{
+  "apps": [
+    {
+      "appId": "netflix",
+      "name": "Netflix",
+      "icon": "icons/netflix.svg",
+      "bg": "#140406",
+      "glow": [
+        229,
+        9,
+        20
+      ],
+      "native": true,
+      "nativeId": "netflix"
+    },
+    {
+      "appId": "youtube",
+      "name": "YouTube",
+      "icon": "icons/youtube.svg",
+      "bg": "#170505",
+      "glow": [
+        255,
+        0,
+        0
+      ],
+      "native": true,
+      "nativeId": "youtube",
+      "url": "https://www.youtube.com/tv"
+    },
+    {
+      "appId": "amazon",
+      "name": "Prime Video",
+      "icon": "icons/amazon.svg",
+      "bg": "#061522",
+      "glow": [
+        0,
+        168,
+        225
+      ],
+      "native": true,
+      "nativeId": "amazon"
+    },
+    {
+      "appId": "plex",
+      "name": "Plex",
+      "icon": "icons/plex.svg",
+      "bg": "#181305",
+      "glow": [
+        229,
+        160,
+        13
+      ],
+      "url": "https://app.plex.tv/tv-vidaa"
+    },
+    {
+      "appId": "ard",
+      "name": "ARD Mediathek",
+      "icon": "icons/ard.svg",
+      "bg": "#061428",
+      "glow": [
+        0,
+        114,
+        206
+      ],
+      "url": "https://api-portal-v3.netrange.com/portal/v3/appredir?PrKey=645e94eb48044bb07a88090c250b472f842d77ee&AppId=190"
+    },
+    {
+      "appId": "stremio",
+      "name": "Stremio",
+      "icon": "icons/stremio.svg",
+      "bg": "#120c26",
+      "glow": [
+        123,
+        91,
+        245
+      ],
+      "url": "https://noobygains.github.io/stremio-vidaa-tv/"
+    },
+    {
+      "appId": "rakuten",
+      "name": "Rakuten TV",
+      "icon": "icons/rakuten.svg",
+      "bg": "#181604",
+      "glow": [
+        255,
+        224,
+        0
+      ],
+      "url": "https://prod-hisense-stinson-app.wuaki.tv/"
+    },
+    {
+      "appId": "ssiptv",
+      "name": "SS IPTV",
+      "icon": "icons/ssiptv.svg",
+      "bg": "#071a11",
+      "glow": [
+        46,
+        184,
+        114
+      ],
+      "url": "http://app.ss-iptv.com/#opt=%7B%22target%22%3A%22vidaa%22%2C%22version%22%3A%221.19.1%22%2C%22store%22%3A%22VIDAA%22%7D"
+    },
+    {
+      "appId": "browser",
+      "name": "Search",
+      "icon": "icons/browser.svg",
+      "bg": "#1c0d07",
+      "glow": [
+        251,
+        84,
+        43
+      ],
+      "browser": true
+    },
+    {
+      "appId": "tvbrowser",
+      "name": "TV Browser",
+      "icon": "icons/tvbrowser.svg",
+      "bg": "#0c1424",
+      "glow": [
+        96,
+        165,
+        250
+      ],
+      "native": true,
+      "nativeId": "browser"
+    },
+    {
+      "appId": "vidaatv",
+      "name": "VIDAA tv",
+      "icon": "icons/vidaatv.svg",
+      "bg": "#061b17",
+      "glow": [
+        0,
+        184,
+        148
+      ],
+      "native": true,
+      "nativeId": "vidaa-plus"
+    },
+    {
+      "appId": "rlaxxtv",
+      "name": "rlaxxTV",
+      "icon": "icons/rlaxxtv.svg",
+      "bg": "#061b1b",
+      "glow": [
+        0,
+        210,
+        190
+      ],
+      "url": "https://tvapp.rlaxxtv.com/r/no-animations/720/?customer=Hisense"
+    },
+    {
+      "appId": "chili",
+      "name": "Chili",
+      "icon": "icons/chili.svg",
+      "bg": "#1e060a",
+      "glow": [
+        229,
+        36,
+        59
+      ],
+      "url": "https://hisense.chili.com"
+    },
+    {
+      "appId": "maxdome",
+      "name": "maxdome",
+      "icon": "icons/maxdome.svg",
+      "bg": "#1a1504",
+      "glow": [
+        250,
+        204,
+        21
+      ],
+      "url": "http://8577004de253-ott-tv.maxdome.de"
+    },
+    {
+      "appId": "videociety",
+      "name": "Videociety",
+      "icon": "icons/videociety.svg",
+      "bg": "#071522",
+      "glow": [
+        56,
+        189,
+        248
+      ],
+      "url": "https://smarttv3.videociety.de"
+    },
+    {
+      "appId": "appstore",
+      "name": "APPSTORE",
+      "icon": "icons/appstore.svg",
+      "bg": "#0b1526",
+      "glow": [
+        88,
+        166,
+        255
+      ],
+      "url": "https://appstore-vidaa.vidaahub.com/legacy/index-store.html"
+    }
+  ],
+  "dock": [
+    "youtube",
+    "plex",
+    "ard",
+    "stremio"
+  ],
+  "helper_dock": [
+    "netflix",
+    "youtube",
+    "amazon",
+    "plex"
+  ],
+  "sources": [
+    {
+      "id": "5",
+      "name": "HDMI2"
+    },
+    {
+      "id": "0",
+      "name": "TV"
+    },
+    {
+      "id": "4",
+      "name": "HDMI1"
+    },
+    {
+      "id": "6",
+      "name": "HDMI3"
+    },
+    {
+      "id": "1",
+      "name": "AV"
+    }
+  ],
+  "browser": {
+    "search": "https://search.brave.com/search?q=%s",
+    "region": "de-de",
+    "links": [
+      {
+        "name": "Brave Search",
+        "url": "https://search.brave.com/"
+      },
+      {
+        "name": "YouTube TV",
+        "url": "https://www.youtube.com/tv"
+      },
+      {
+        "name": "ARD Mediathek",
+        "url": "https://www.ardmediathek.de/"
+      },
+      {
+        "name": "ZDF Mediathek",
+        "url": "https://www.zdf.de/"
+      },
+      {
+        "name": "Wikipedia",
+        "url": "https://de.wikipedia.org/"
+      }
+    ]
+  },
+  "greeting_name": "",
+  "clock_24h": true
+}
