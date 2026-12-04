@@ -19,9 +19,8 @@
          font-family: OutfitLocal, Outfit, sans-serif; color: #fff; -webkit-font-smoothing: antialiased;
          -webkit-transform-origin: 0 0; transform-origin: 0 0; }
 
-  /* Ambient glow in the focused app's colour: two layers so one colour can fade into the next. */
-  .ambient { position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
-  .ambient.on { opacity: 1; }
+  /* Ambient glow disabled for fast TV rendering. */
+  .ambient { display: none; }
 
   /* Header: greeting, clock and date on the left, pills on the right. */
   #header { position: absolute; left: 112px; right: 112px; top: 52px; display: flex; align-items: flex-end; z-index: 3; }
@@ -37,116 +36,99 @@
   #pills .pill + .pill { margin-left: 20px; }
   .pill { height: 84px; padding: 0 34px 0 28px; border-radius: 42px; display: flex; align-items: center;
           font-size: 30px; font-weight: 500; color: #fff; box-sizing: border-box;
-          background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.08));
-          border: 2px solid rgba(255,255,255,.22);
-          transition: transform .2s ease, background-color .2s ease; }
+          background: rgba(255,255,255,.12);
+          border: 2px solid rgba(255,255,255,.22); }
   .pill svg { width: 40px; height: 40px; fill: currentColor; }
   .pill svg + span, .pill:not(.round) svg { margin-right: 16px; }
   .pill.round { width: 84px; padding: 0; justify-content: center; }
   .pill.round svg { margin-right: 0; }
-  .pill.focus { background: rgba(255,255,255,.96); color: #111; border-color: transparent; transform: scale(1.06); }
+  .pill.focus { background: #fff; color: #111; border-color: transparent; }
 
-  /* Everything below the header scrolls in one rail; the viewport clips it under the header with a soft fade. */
-  #viewport { position: absolute; left: 0; right: 0; top: 230px; bottom: 0; overflow: hidden;
-              -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70px); mask-image: linear-gradient(180deg, transparent 0, #000 70px); }
-  #rail { position: absolute; left: 0; top: -230px; width: 1920px; transition: transform .5s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  /* Everything below the header scrolls in one rail (no mask-image for fast TV rendering). */
+  #viewport { position: absolute; left: 0; right: 0; top: 230px; bottom: 0; overflow: hidden; }
+  #rail { position: absolute; left: 0; top: -230px; width: 1920px; }
 
   #hero { position: absolute; left: 138px; top: 498px; font-size: 96px; font-weight: 300; letter-spacing: -.02em; line-height: 1;
-          white-space: nowrap; transition: opacity .3s ease; }
-  #hero.hidden { opacity: 0; }
+          white-space: nowrap; }
+  #hero.hidden { display: none; }
 
   #band { position: absolute; left: 117px; width: 1686px; top: var(--dock-top); height: calc(var(--tile-h) + 2 * var(--band-pad));
           border-radius: calc(var(--tile-r) + var(--band-pad)); background: #141416; border: 2px solid rgba(255,255,255,.12); box-sizing: border-box; }
 
   .tile { position: absolute; width: var(--tile-w); height: var(--tile-h); border-radius: var(--tile-r); overflow: hidden;
-          background: #1c1c1e; display: flex; align-items: center; justify-content: center;
-          transition: transform .28s cubic-bezier(.2,.9,.3,1.2); }
+          background: #1c1c1e; display: flex; align-items: center; justify-content: center; }
   .tile { background-size: 100% 100%; }
-  /* The square icon's left and right edges fade into the stretched backdrop, so no seam shows. */
-  .tile img { height: 100%; width: auto; display: block;
-              -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-              mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); }
-  .tile img.svg-tile { width: 100%; height: 100%; -webkit-mask-image: none; mask-image: none; }
+  .tile img { height: 100%; width: auto; display: block; }
+  .tile img.svg-tile { width: 100%; height: 100%; }
   .tile .label { font-size: 30px; font-weight: 500; padding: 0 20px; text-align: center; }
-  .tile.focus { transform: scale(1.1); }
-  .tile.press { transform: scale(1.03); transition-duration: .12s; }
-  /* Move mode: the tile lifts and follows the arrows. */
-  .tile.moving { transform: scale(1.16) translateY(-14px); box-shadow: 0 26px 50px rgba(0,0,0,.7), 0 0 0 4px rgba(255,255,255,.9); z-index: 2;
-                 animation: wiggle .9s ease-in-out infinite; }
-  @keyframes wiggle { 0%, 100% { transform: scale(1.16) translateY(-14px) rotate(-1.2deg); } 50% { transform: scale(1.16) translateY(-14px) rotate(1.2deg); } }
+  .tile.focus { outline: 0; }
+  .tile.press { opacity: .85; }
+  /* Move mode: crisp highlight without animation. */
+  .tile.moving { border: 5px solid #fff; box-sizing: border-box; z-index: 2; }
   .name { position: absolute; width: var(--tile-w); text-align: center; font-size: 28px; font-weight: 500; letter-spacing: .02em;
           color: rgba(255,255,255,.95); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-          opacity: 0; transform: translateY(-12px); transition: opacity .25s ease, transform .25s ease; }
-  .name.show { opacity: 1; transform: translateY(0); }
+          display: none; }
+  .name.show { display: block; }
 
-  /* The single glass highlight: sheen, a bright top specular, a crisp rim and a faint glow. */
-  #glass { position: absolute; left: 0; top: 0; border-radius: 36px; pointer-events: none; opacity: 0; transition: opacity .2s ease;
-           background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.07));
-           border: 3px solid rgba(255,255,255,.8); box-sizing: border-box;
-           box-shadow: 0 0 14px 2px rgba(255,255,255,.19); will-change: transform; }
-  #glass::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 45%; border-radius: 33px 33px 0 0;
-                   background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,0)); }
-  #glass.on { opacity: 1; }
+  /* Crisp focus frame (no spring animation or blur shadow). */
+  #glass { position: absolute; left: 0; top: 0; border-radius: 36px; pointer-events: none; display: none;
+           border: 4px solid #fff; box-sizing: border-box; }
+  #glass.on { display: block; }
 
   /* Without the helper only Search works, so the other pills are hidden. */
   body.static:not(.helper) #pills .pill:not([data-action="search"]) { display: none; }
 
-  /* Inputs: a glass panel under the pills, one row per input (the launcher's popup_inputs). */
+  /* Inputs panel */
   #inputs { position: absolute; left: 1134px; top: 196px; width: 520px; padding: 16px; border-radius: 40px; z-index: 6;
-            background: linear-gradient(180deg, rgba(42,42,46,.95), rgba(22,22,24,.96)); border: 2px solid rgba(255,255,255,.2);
-            box-sizing: border-box; opacity: 0; transform: translateY(-16px) scale(.98); pointer-events: none;
-            transition: opacity .22s ease, transform .22s ease; }
-  #inputs.open { opacity: 1; transform: none; }
+            background: #1e1e22; border: 2px solid rgba(255,255,255,.2);
+            box-sizing: border-box; display: none; pointer-events: none; }
+  #inputs.open { display: block; }
   #inputs .row { height: 84px; padding: 0 32px; border-radius: 28px; display: flex; align-items: center;
-                 font-size: 32px; font-weight: 400; color: rgba(255,255,255,.88); transition: background-color .15s ease; }
-  #inputs .row.focus { background: rgba(255,255,255,.96); color: #111; }
+                 font-size: 32px; font-weight: 400; color: rgba(255,255,255,.88); }
+  #inputs .row.focus { background: #fff; color: #111; }
 
-  /* Hold OK on a tile: the tile menu, the same glass panel in the middle of the screen. */
+  /* Tile menu */
   #menu { position: absolute; left: 50%; top: 50%; width: 920px; padding: 16px; border-radius: 40px; z-index: 7;
-          background: linear-gradient(180deg, #2a2a2e, #161618); border: 2px solid rgba(255,255,255,.2);
-          box-sizing: border-box; opacity: 0; transform: translate(-50%, -46%) scale(.98); pointer-events: none;
-          transition: opacity .2s ease, transform .2s ease; }
-  #menu.open { opacity: 1; transform: translate(-50%, -50%); }
-  #scrim { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 6; background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
-  #scrim.on { opacity: 1; }
+          background: #1e1e22; border: 2px solid rgba(255,255,255,.25);
+          box-sizing: border-box; display: none; transform: translate(-50%, -50%); pointer-events: none; }
+  #menu.open { display: block; }
+  #scrim { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 6; background: rgba(0,0,0,.7); display: none; pointer-events: none; }
+  #scrim.on { display: block; }
   #menu .title { padding: 18px 32px 14px; font-size: 26px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.55); }
   #menu .row { height: 84px; padding: 0 32px; border-radius: 28px; display: flex; align-items: center;
-               font-size: 32px; color: rgba(255,255,255,.88); transition: background-color .15s ease; }
-  #menu .row.focus { background: rgba(255,255,255,.96); color: #111; }
+               font-size: 32px; color: rgba(255,255,255,.88); }
+  #menu .row.focus { background: #fff; color: #111; }
 
-  /* Browser: type with the remote, search with Brave, and the result opens in the TV Browser, which has a pointer. */
-  #browser { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 8; opacity: 0; pointer-events: none; transition: opacity .22s ease;
-             background: radial-gradient(circle 1300px at 22% 18%, rgba(251,84,43,.2), rgba(251,84,43,0) 70%), #060607; }
-  #browser.open { opacity: 1; }
+  /* Browser search screen */
+  #browser { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 8; display: none; pointer-events: none;
+             background: #0a0a0d; }
+  #browser.open { display: block; }
   #browser .label { position: absolute; font-size: 26px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.55); }
   #field { position: absolute; left: 160px; top: 120px; width: 1600px; height: 112px; padding: 0 48px; border-radius: 56px; box-sizing: border-box;
            display: flex; align-items: center; font-size: 44px; white-space: nowrap; overflow: hidden;
            background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.25); }
   #field svg { width: 48px; height: 48px; flex: none; fill: rgba(255,255,255,.6); margin-right: 28px; }
   #query.empty { color: rgba(255,255,255,.4); }
-  #caret { width: 3px; height: 54px; margin-left: 4px; background: #fff; animation: blink 1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
+  #caret { width: 3px; height: 54px; margin-left: 4px; background: #fff; }
   .key { position: absolute; height: 88px; border-radius: 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
-         font-size: 38px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.1);
-         transition: transform .15s ease, background-color .15s ease; }
+         font-size: 38px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.1); }
   .key.word { font-size: 30px; font-weight: 500; }
   .key.go { background: #fb542b; border-color: transparent; }
-  .key.focus { background: rgba(255,255,255,.96); color: #111; transform: scale(1.08); }
-  #suggest .row, #links .chip { transition: background-color .15s ease, transform .15s ease; }
+  .key.focus { background: #fff; color: #111; }
   #suggest .row { height: 80px; padding: 0 28px; border-radius: 26px; display: flex; align-items: center; font-size: 32px;
                   color: rgba(255,255,255,.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #suggest .row.focus { background: rgba(255,255,255,.96); color: #111; }
+  #suggest .row.focus { background: #fff; color: #111; }
   #links { position: absolute; left: 160px; top: 872px; display: flex; }
   #links .chip + .chip { margin-left: 20px; }
   #links .chip { height: 80px; padding: 0 34px; border-radius: 40px; display: flex; align-items: center; font-size: 30px; font-weight: 500;
-                 background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.07)); border: 2px solid rgba(255,255,255,.2); }
-  #links .chip.focus { background: rgba(255,255,255,.96); color: #111; border-color: transparent; transform: scale(1.06); }
+                 background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.2); }
+  #links .chip.focus { background: #fff; color: #111; border-color: transparent; }
   #browser .hint { position: absolute; left: 160px; top: 1000px; font-size: 24px; color: rgba(255,255,255,.45); }
 
-  #toast { position: absolute; left: 50%; bottom: 60px; transform: translate(-50%, 20px); padding: 22px 40px; border-radius: 40px;
-           background: rgba(30,30,34,.92); border: 2px solid rgba(255,255,255,.15); font-size: 28px; opacity: 0;
-           transition: opacity .3s ease, transform .3s ease; z-index: 5; white-space: nowrap; }
-  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); padding: 22px 40px; border-radius: 40px;
+           background: #1e1e22; border: 2px solid rgba(255,255,255,.2); font-size: 28px; display: none;
+           z-index: 5; white-space: nowrap; }
+  #toast.show { display: block; }
 </style>
 </head>
 <body>
@@ -296,51 +278,17 @@
     if (focused() === app) ambient(app);
   }
 
-  // ---------- ambient glow ----------
-  var ambientFront = 'A', ambientKey = '';
-  function ambient(app) {
-    var c = app && colours[app.appId];
-    var key = c ? c.join(',') : '';
-    if (key === ambientKey) return;
-    ambientKey = key;
-    var next = ambientFront === 'A' ? 'B' : 'A';
-    var el = $('ambient' + next), old = $('ambient' + ambientFront);
-    if (c) {
-      var rgb = c.join(',');
-      // The launcher's radial glow: centred at 32% / 42%, radius 62% of the width, 36% → 15% → 0 alpha.
-      el.style.background = 'radial-gradient(circle 1190px at 32% 42%, rgba(' + rgb + ',.36) 0%, rgba(' + rgb + ',.15) 45%, rgba(' + rgb + ',0) 100%)';
-      el.classList.add('on');
-    }
-    old.classList.remove('on');
-    ambientFront = next;
-  }
-
-  // ---------- glass highlight on a spring (stiffness 260, damping ratio 0.58, as the launcher) ----------
-  var spring = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, running: false, placed: false, last: 0 };
-  var K = 260, C = 2 * 0.58 * Math.sqrt(K);
-  var GW = TILE_W * 1.1 + 24, GH = TILE_H * 1.1 + 24;
+  // ---------- instant focus highlight (no spring animation or ambient glow repaint) ----------
+  function ambient() {}
+  var GW = TILE_W + 16, GH = TILE_H + 16;
   function glassTo(i) {
     var p = tilePos(i);
-    spring.tx = p.x + TILE_W / 2 - GW / 2;
-    spring.ty = p.y + TILE_H / 2 - GH / 2;
     var g = $('glass');
     g.style.width = GW + 'px'; g.style.height = GH + 'px';
-    if (!spring.placed) { spring.x = spring.tx; spring.y = spring.ty; spring.placed = true; paintGlass(); }
+    g.style.left = (p.x - 8) + 'px';
+    g.style.top = (p.y - 8) + 'px';
     g.classList.add('on');
-    if (!spring.running) { spring.running = true; spring.last = 0; requestAnimationFrame(step); }
   }
-  function step(now) {
-    var dt = spring.last ? Math.min((now - spring.last) / 1000, 1 / 30) : 1 / 60;
-    spring.last = now;
-    var ax = -K * (spring.x - spring.tx) - C * spring.vx, ay = -K * (spring.y - spring.ty) - C * spring.vy;
-    spring.vx += ax * dt; spring.vy += ay * dt;
-    spring.x += spring.vx * dt; spring.y += spring.vy * dt;
-    var done = Math.abs(spring.x - spring.tx) < .5 && Math.abs(spring.y - spring.ty) < .5 && Math.abs(spring.vx) < 5 && Math.abs(spring.vy) < 5;
-    if (done) { spring.x = spring.tx; spring.y = spring.ty; spring.vx = spring.vy = 0; }
-    paintGlass();
-    if (done) spring.running = false; else requestAnimationFrame(step);
-  }
-  function paintGlass() { $('glass').style.transform = 'translate(' + spring.x + 'px,' + spring.y + 'px)'; }
 
   // ---------- focus ----------
   function onTop() { return focus.area === 'pills' || focus.area === 'inputs' || (focus.area === 'menu' && menu.kind === 'vidaa'); }
@@ -363,7 +311,7 @@
     var inDock = !onTop() && focus.index < state.dockSize;
     var row = focus.index < state.dockSize ? -1 : Math.floor((focus.index - state.dockSize) / COLS);
     var shift = onTop() || inDock ? 0 : GRID_SHIFT - row * ROW_PITCH;
-    $('rail').style.transform = 'translateY(' + shift + 'px)';
+    $('rail').style.top = (-230 + shift) + 'px';
 
     var app = focused();
     $('hero').textContent = inDock && app ? app.name : $('hero').textContent;
@@ -876,11 +824,9 @@
     var vh = window.innerHeight || document.documentElement.clientHeight || 1080;
     var sc = Math.min(vw / 1920, vh / 1080);
     if (sc > 0 && Math.abs(sc - 1) > 0.01) {
-      document.body.style.webkitTransform = 'scale(' + sc + ')';
-      document.body.style.transform = 'scale(' + sc + ')';
+      document.body.style.zoom = String(sc);
     } else {
-      document.body.style.webkitTransform = '';
-      document.body.style.transform = '';
+      document.body.style.zoom = '';
     }
   }
   fitScreen();
