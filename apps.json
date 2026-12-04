@@ -200,10 +200,10 @@
     }
   ],
   "dock": [
-    "youtube",
     "plex",
     "ard",
-    "stremio"
+    "stremio",
+    "rakuten"
   ],
   "helper_dock": [
     "netflix",
