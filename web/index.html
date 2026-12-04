@@ -14,13 +14,15 @@
     --tile-w: 360px; --tile-h: 202px; --tile-r: 32px; --pitch: 423px;
     --band-pad: 28px; --dock-top: 698px;
   }
-  html { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
-  body { margin: 0; position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000;
+  html { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #06080f; }
+  body { margin: 0; position: relative; width: 1920px; height: 1080px; overflow: hidden;
+         background: linear-gradient(155deg, #11192c 0%, #080b13 55%, #05060a 100%);
          font-family: OutfitLocal, Outfit, sans-serif; color: #fff; -webkit-font-smoothing: antialiased;
          -webkit-transform-origin: 0 0; transform-origin: 0 0; }
 
-  /* Ambient glow disabled for fast TV rendering. */
-  .ambient { display: none; }
+  /* Instant single-layer ambient glow (zero transitions, zero opacity crossfade). */
+  #ambientA { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
+  #ambientB { display: none; }
 
   /* Header: greeting, clock and date on the left, pills on the right. */
   #header { position: absolute; left: 112px; right: 112px; top: 52px; display: flex; align-items: flex-end; z-index: 3; }
@@ -53,7 +55,7 @@
   #hero.hidden { display: none; }
 
   #band { position: absolute; left: 117px; width: 1686px; top: var(--dock-top); height: calc(var(--tile-h) + 2 * var(--band-pad));
-          border-radius: calc(var(--tile-r) + var(--band-pad)); background: #141416; border: 2px solid rgba(255,255,255,.12); box-sizing: border-box; }
+          border-radius: calc(var(--tile-r) + var(--band-pad)); background: rgba(22,25,36,.88); border: 2px solid rgba(255,255,255,.16); box-sizing: border-box; }
 
   .tile { position: absolute; width: var(--tile-w); height: var(--tile-h); border-radius: var(--tile-r); overflow: hidden;
           background: #1c1c1e; display: flex; align-items: center; justify-content: center; }
@@ -70,9 +72,10 @@
           display: none; }
   .name.show { display: block; }
 
-  /* Crisp focus frame (no spring animation or blur shadow). */
+  /* Crisp glass focus frame (no spring animation or blur shadow). */
   #glass { position: absolute; left: 0; top: 0; border-radius: 36px; pointer-events: none; display: none;
-           border: 4px solid #fff; box-sizing: border-box; }
+           background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.03));
+           border: 4px solid rgba(255,255,255,.92); box-sizing: border-box; }
   #glass.on { display: block; }
 
   /* Without the helper only Search works, so the other pills are hidden. */
@@ -278,8 +281,21 @@
     if (focused() === app) ambient(app);
   }
 
-  // ---------- instant focus highlight (no spring animation or ambient glow repaint) ----------
-  function ambient() {}
+  // ---------- instant focus highlight + instant single-layer ambient glow ----------
+  var ambientKey = '';
+  function ambient(app) {
+    var c = app && colours[app.appId];
+    var key = c ? c.join(',') : '';
+    if (key === ambientKey) return;
+    ambientKey = key;
+    var el = $('ambientA');
+    if (c) {
+      var rgb = c.join(',');
+      el.style.background = 'radial-gradient(circle 1150px at 32% 45%, rgba(' + rgb + ',.38) 0%, rgba(' + rgb + ',.13) 48%, rgba(0,0,0,0) 100%)';
+    } else {
+      el.style.background = '';
+    }
+  }
   var GW = TILE_W + 16, GH = TILE_H + 16;
   function glassTo(i) {
     var p = tilePos(i);
@@ -398,18 +414,22 @@
     focus.area = 'menu';
     renderMenu(); render();
   }
+  var AM_CMD = {
+    netflix: ':am,netflix,:start=netflix',
+    youtube: ':am,youtube,:start=youtube',
+    amazon: ':am,amazon_ignition,:start=amazon_ignition',
+    browser: ':am,opera4x,:start=opera4x'
+  };
   function hasNativeBridge() {
-    return typeof window.Hisense_launchAppViaName === 'function' || typeof window.Hisense_StartApp === 'function';
+    return typeof window.Hisense_StartApp === 'function';
   }
   function launchNativeApp(app) {
     var target = app.nativeId || app.appId;
+    var cmd = app.amCmd || AM_CMD[target] || (':am,' + target + ',:start=' + target);
     try {
-      if (typeof window.Hisense_launchAppViaName === 'function') {
-        window.Hisense_launchAppViaName('Home', 'launch', target, '');
-        return true;
-      }
       if (typeof window.Hisense_StartApp === 'function') {
-        window.Hisense_StartApp(':am,' + target + ',:start=' + target);
+        toast('Opening ' + app.name + '…');
+        window.Hisense_StartApp(cmd);
         return true;
       }
     } catch (e) {
@@ -583,8 +603,9 @@
         toast(app.name + ' requires TV native bridge or helper');
         return;
       }
+      toast('Opening ' + app.name + '…');
       try { sessionStorage.setItem('cyt-focus', String(focus.index)); } catch (e) {}
-      setTimeout(function () { location.href = app.url; }, 120);
+      location.href = app.url;
       return;
     }
     post('/api/launch', { appId: app.appId }).then(function (r) {
