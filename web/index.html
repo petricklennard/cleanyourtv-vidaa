@@ -414,27 +414,11 @@
     focus.area = 'menu';
     renderMenu(); render();
   }
-  var AM_CMD = {
-    netflix: ':am,netflix,:start=netflix',
-    youtube: ':am,youtube,:start=youtube',
-    amazon: ':am,amazon_ignition,:start=amazon_ignition',
-    browser: ':am,opera4x,:start=opera4x'
-  };
   function hasNativeBridge() {
-    return typeof window.Hisense_StartApp === 'function';
+    return false;
   }
   function launchNativeApp(app) {
-    var target = app.nativeId || app.appId;
-    var cmd = app.amCmd || AM_CMD[target] || (':am,' + target + ',:start=' + target);
-    try {
-      if (typeof window.Hisense_StartApp === 'function') {
-        toast('Opening ' + app.name + '…');
-        window.Hisense_StartApp(cmd);
-        return true;
-      }
-    } catch (e) {
-      toast('Could not start ' + app.name + ': ' + e);
-    }
+    toast(app.name + ' needs a local helper on your network');
     return false;
   }
   function installHomeTile() {
@@ -661,8 +645,9 @@
     else if (k === 40) move(0, 1);
     else if (k === 13) { if (onTop()) { if (!e.repeat) activate(); } else okDown(); }
     else if (k === 8 || k === 461 || k === 27) {
-      // Back: from the grid or the pills, return to the dock; on the dock it stays on Home.
+      // Back: from the grid or the pills, return to the dock; on the dock let the TV handle Back.
       if (focus.area === 'pills' || focus.index >= state.dockSize) { focus.area = 'dock'; focus.index = Math.min(focus.lastDock || 0, state.dockSize - 1); render(); }
+      else handled = false;
     } else handled = false;
     if (handled) e.preventDefault();
   });
@@ -875,9 +860,9 @@
       var removed = localRemoved();
       apps = apps.filter(function (a) { return removed.indexOf(a.appId) < 0; });
       state.removedCount = removed.length;
-      var canNative = !!state.helper || hasNativeBridge();
-      // apps.json lists every app once; the dock depends on whether native apps can be opened.
-      apps = apps.filter(function (a) { return !a.native || canNative || !!a.url; });
+      var canNative = !!state.helper;
+      // apps.json lists every app once; hide native-only apps when no helper is connected.
+      apps = apps.filter(function (a) { return !a.native || canNative; });
       // The helper's own screens, when there is a helper; icons come with this page, since it may not load http images.
       if (state.helper) apps = apps.map(function (a) { return a.helper_name ? Object.assign({}, a, { name: a.helper_name }) : a; });
       if (state.helper) PAGES.forEach(function (p) { if (removed.indexOf(p.appId) < 0) apps.push(p); });
